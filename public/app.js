@@ -45,13 +45,43 @@ async function loadStock(body) {
   for (const line of text.trim().split("\n").filter(Boolean)) {
     const [type, sku, n, time] = line.split("|");
     const row = element("div", sku, "item row");
-    if (time) row.append(element("small", time));
+    if (type === "history") row.append(element("small", time));
     row.append(
       element(
         "b",
-        type === "stock" && Number(n) <= 5 ? "Reorder · " + n : n + " units",
+        type === "stock" && Number(n) <= Number(time)
+          ? "Reorder · " + n
+          : n + " units",
       ),
     );
+    if (type === "stock") {
+      const form = element("form", "");
+      const label = element("label", "Reorder at or below");
+      const input = element("input", "");
+      Object.assign(input, {
+        type: "number",
+        min: "0",
+        max: "999999",
+        value: time,
+        required: true,
+      });
+      const save = element("button", "Save threshold", "light");
+      label.append(input);
+      form.append(label, save);
+      form.onsubmit = async (ev) => {
+        ev.preventDefault();
+        save.disabled = true;
+        try {
+          await loadStock(sku + "|limit|" + input.valueAsNumber);
+          show("Threshold saved.");
+        } catch (err) {
+          show(err.message);
+        } finally {
+          save.disabled = false;
+        }
+      };
+      row.append(form);
+    }
     $(type).append(row);
   }
   for (const id of ["stock", "history"])

@@ -1,6 +1,10 @@
 # StockFlow · Stock movement
 
-Receive or issue inventory by SKU. Reorder when five or fewer units remain.
+Receive or issue inventory by SKU. Choose a reorder point for each SKU.
+
+## Try this feature
+
+Set a reorder point for each SKU. The server stores it in items.reorder_at, defaulting to five for existing inventory. POST /stock accepts USB-C|limit|2 and returns the limit in the fourth stock field. Changing a threshold leaves movement history untouched.
 
 ## Quick demonstration
 
@@ -24,7 +28,7 @@ Open http://127.0.0.1:4313 and stop the process with Ctrl+C. Keep this learning 
 
 Java’s HTTP server serves the UI. JDBC sends SQL to the embedded H2 database.
 
-StockFlow.java routes requests, validates a signed delta and commits a balance update together with a history row. The UI highlights quantities of five or less.
+StockFlow.java routes requests, validates a signed delta and commits a balance update together with a history row. The UI highlights quantities at or below the configured reorder point.
 
 - public/index.html defines controls and labels.
 - public/style.css handles responsive cards and narrow screens.
@@ -37,7 +41,7 @@ items uses SKU as the primary key and stores quantity. moves references it and r
 
 ### API
 
-GET /stock returns stock|SKU|quantity and history|SKU|delta|timestamp lines. POST /stock with application/x-stock body USB-C|10 receives units. USB-C|-7 issues seven. A rejected movement returns 400.
+GET /stock returns stock|SKU|quantity|threshold and history|SKU|delta|timestamp lines. POST /stock with application/x-stock body USB-C|10 receives units. USB-C|-7 issues seven. A rejected movement returns 400.
 
 ### Engineering decisions
 
@@ -54,6 +58,6 @@ node test.cjs
 
 ## Limitations and next steps
 
-This is a single-operator local tool without user roles or multi-server support. I would add operator identities and per-SKU reorder thresholds.
+This is a single-operator local tool without user roles or multi-server support. Operator identities and role checks would support a shared deployment.
 
-Recommended license is MIT. Review before adding a license. See [interview guide](INTERVIEW.md).
+See [interview guide](INTERVIEW.md).

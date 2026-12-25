@@ -14,6 +14,9 @@ public class StockFlow {
             st.execute("CREATE TABLE IF NOT EXISTS items(sku VARCHAR(24) PRIMARY KEY,qty BIGINT CHECK(qty>=0))");
             st.execute("CREATE TABLE IF NOT EXISTS moves(id BIGINT GENERATED ALWAYS AS IDENTITY,sku VARCHAR(24) REFERENCES items,delta INT,created TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
         }
+        try (Statement migration = db.createStatement()) {
+            migration.execute("ALTER TABLE items ADD COLUMN IF NOT EXISTS reorder_at INT DEFAULT 5 NOT NULL CHECK(reorder_at>=0)");
+        }
         db.setAutoCommit(false);
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1",4313),0);
         server.createContext("/", StockFlow::handle);
@@ -21,11 +24,20 @@ public class StockFlow {
     }
 
     static void move(String input) throws SQLException {
+        if (input.matches("[A-Z0-9_-]{1,24}\\|limit\\|[0-9]{1,6}")) {
+            String[] fields = input.split("\\|");
+            try (var update = db.prepareStatement("UPDATE items SET reorder_at=? WHERE sku=?")) {
+                update.setInt(1, Integer.parseInt(fields[2]));
+                update.setString(2, fields[0]);
+                if (update.executeUpdate() != 1) throw new IllegalArgumentException();
+            }
+            return;
+        }
         if (!input.matches("[A-Z0-9_-]{1,24}\\|-?[1-9][0-9]{0,5}")) throw new IllegalArgumentException();
         String[] parts = input.split("\\|");
         int delta = Integer.parseInt(parts[1]);
         if (Math.abs(delta)>100000) throw new IllegalArgumentException();
-        try (var init = db.prepareStatement("INSERT INTO items SELECT ?,0 WHERE NOT EXISTS(SELECT 1 FROM items WHERE sku=?)");
+        try (var init = db.prepareStatement("INSERT INTO items(sku,qty) SELECT ?,0 WHERE NOT EXISTS(SELECT 1 FROM items WHERE sku=?)");
              var change = db.prepareStatement("UPDATE items SET qty=qty+? WHERE sku=? AND qty+?>=0");
              var log = db.prepareStatement("INSERT INTO moves(sku,delta) VALUES(?,?)")) {
             init.setString(1,parts[0]);
@@ -48,8 +60,8 @@ public class StockFlow {
                 move(new String(ex.getRequestBody().readNBytes(64),UTF_8));
             } else if (!"GET".equals(ex.getRequestMethod())) throw new IllegalArgumentException();
             StringBuilder out = new StringBuilder();
-            try(var r = st.executeQuery("SELECT sku,qty FROM items ORDER BY qty,sku")){
-                while(r.next()) out.append("stock|"+r.getString(1)+"|"+r.getLong(2)+"\n");
+            try(var r = st.executeQuery("SELECT sku,qty,reorder_at FROM items ORDER BY qty,sku")){
+                while(r.next()) out.append("stock|"+r.getString(1)+"|"+r.getLong(2)+"|"+r.getInt(3)+"\n");
             }
             try(var r = st.executeQuery("SELECT sku,delta,created FROM moves ORDER BY id DESC LIMIT 20")){
                 while(r.next()) out.append("history|"+r.getString(1)+"|"+r.getInt(2)+"|"+r.getString(3)+"\n");
@@ -88,3 +100,4 @@ public class StockFlow {
         try(var out=ex.getResponseBody()){out.write(bytes);}
     }
 }
+
