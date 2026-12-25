@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>StockFlow</title
+  ><link rel="stylesheet" href="style.css" />
+  <main>
+    <header>
+      <b>StockFlow</b><small>LOCAL WORKSPACE &nbsp; / &nbsp; STOCKFLOW</small>
+    </header>
+    <h1>Stock movement</h1>
+    <p>
+      Receive or issue inventory by SKU. Reorder when five or fewer units
+      remain.
+    </p>
+    <output id="status" role="alert"></output>
+    <div class="grid">
+      <section>
+        <h2>Record movement</h2>
+        <form id="move">
+          <label
+            >SKU<input
+              id="sku"
+              placeholder="USB-C"
+              required
+              pattern="[a-zA-Z0-9_]{1,24}|[a-zA-Z0-9_]+\x2D[a-zA-Z0-9_]+"
+              maxlength="24" /></label
+          ><label
+            >Direction<select id="direction">
+              <option>Receive</option>
+              <option>Issue</option>
+            </select></label
+          ><label
+            >Units<input
+              id="units"
+              type="number"
+              min="1"
+              max="100000"
+              required /></label
+          ><button>Record movement</button>
+        </form>
+      </section>
+      <section>
+        <h2>On hand</h2>
+        <div id="stock"></div>
+      </section>
+    </div>
+    <section>
+      <h2>Last 20 changes</h2>
+      <div id="history"></div>
+    </section>
+  </main>
+  <script src="app.js" defer></script>
+</html>

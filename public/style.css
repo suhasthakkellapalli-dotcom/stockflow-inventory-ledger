@@ -1,0 +1,170 @@
+:root {
+  --accent: #155c9e;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f2f5f7;
+  color: #152b39;
+  font: 16px/1.5 system-ui;
+}
+main {
+  max-width: 1090px;
+  margin: auto;
+  padding: 32px 5%;
+}
+header,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+header {
+  padding-bottom: 20px;
+  border-bottom: 1px solid #ccd7dc;
+  font-size: 21px;
+  letter-spacing: -0.6px;
+}
+header b:before {
+  content: "◈";
+  color: var(--accent);
+  margin-right: 9px;
+  font-size: 28px;
+}
+small,
+label {
+  font-size: 14px;
+  color: #486072;
+  font-weight: 550;
+  letter-spacing: 0;
+}
+h1 {
+  font-size: clamp(32px, 5vw, 52px);
+  line-height: 1.1;
+  letter-spacing: -1.8px;
+  margin: 34px 0 12px;
+}
+h2 {
+  font-size: 20px;
+  margin: 0 0 14px;
+}
+p {
+  margin: 8px 0 20px;
+}
+section,
+article {
+  background: white;
+  padding: 24px;
+  border: 1px solid #dce4e8;
+  border-radius: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+article {
+  background: #102f40;
+  color: white;
+  border: none;
+}
+article small {
+  color: #c2d7df;
+}
+strong {
+  display: block;
+  font-size: 26px;
+  margin: 7px 0;
+}
+.grid,
+form {
+  display: grid;
+  gap: 16px;
+  margin: 16px 0;
+  align-items: start;
+}
+.grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+}
+input,
+textarea,
+select,
+button,
+.button {
+  font: inherit;
+  border-radius: 9px;
+  padding: 11px 14px;
+  max-width: 100%;
+}
+input,
+textarea,
+select {
+  display: block;
+  width: 100%;
+  background: #fafcfd;
+  border: 1px solid #bfced6;
+  color: inherit;
+  margin-top: 5px;
+}
+textarea {
+  min-height: 145px;
+}
+button,
+.button {
+  border: 0;
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+button:hover,
+.button:hover {
+  filter: brightness(0.88);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.light {
+  background: #eaf0f5;
+  color: #284357;
+}
+.item {
+  border-top: 1px solid #e3eaee;
+  padding: 13px 0;
+}
+output {
+  display: block;
+  margin: 12px 0;
+  font-weight: 600;
+  color: #a13522;
+  overflow-wrap: anywhere;
+}
+progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+img,
+canvas {
+  max-width: 100%;
+  max-height: 340px;
+  border-radius: 10px;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 600px) {
+  main {
+    padding: 18px 4%;
+  }
+  section,
+  article {
+    padding: 17px;
+  }
+}
